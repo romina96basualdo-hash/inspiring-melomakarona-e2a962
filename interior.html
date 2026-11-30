@@ -1,0 +1,40 @@
+.zona b{color:#fff}
+.zona span{color:#D4AF37;font-size:13px}
+.del{background:#ff4444;color:#fff;width:auto;padding:6px 12px;margin:0;font-size:13px}
+.volver{display:inline-block;margin-top:10px;color:#D4AF37;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<img class="logo" src="escudo.png">
+<h1>ZONA DEL INTERIOR</h1>
+<div class="sub">Trincheras Blindadas - Córdoba</div>
+<div class="card">
+<h2>Zonas del Interior</h2>
+<input id="nuevaZona" placeholder="Escribi tu zona">
+<button onclick="agregar()">AGREGAR ZONA</button>
+</div>
+<div class="card">
+<h2>Zonas guardadas</h2>
+<div id="lista"></div>
+</div>
+<a class="volver" href="index.html">← VOLVER AL INICIO</a>
+<script>
+let zonas = JSON.parse(localStorage.getItem('tb_interior_zonas')||'["CARLOS PAZ","ARGÜELLO"]');
+function mostrar(){
+let c=document.getElementById('lista');
+if(zonas.length==0){c.innerHTML='<p style="text-align:center;color:#888">Todavía no hay zonas</p>';return}
+c.innerHTML=zonas.map((z,i)=>'<div class="zona"><div><b>'+z+'</b><br><span>Interior - Córdoba</span></div><button class="del" onclick="borrar('+i+')">X</button></div>').join('');
+}
+function agregar(){
+let v=document.getElementById('nuevaZona').value.trim().toUpperCase();
+if(!v) return;
+if(!zonas.includes(v)) zonas.push(v);
+localStorage.setItem('tb_interior_zonas',JSON.stringify(zonas));
+document.getElementById('nuevaZona').value='';
+mostrar();
+}
+function borrar(i){zonas.splice(i,1);localStorage.setItem('tb_interior_zonas',JSON.stringify(zonas));mostrar();}
+mostrar();
+</script>
+</body>
+</html>
