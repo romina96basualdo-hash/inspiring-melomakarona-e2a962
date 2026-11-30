@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTERIOR</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:10px}
+header{background:#6a1b9a;color:#fff;padding:15px;text-align:center;border-radius:10px}
+h1{margin:0;font-size:22px}
+.card{background:#fff;padding:15px;border-radius:10px;margin-top:12px}
+input,select,button{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid #ccc;font-size:15px;box-sizing:border-box}
+button{background:#6a1b9a;color:#fff;border:none;font-weight:bold}
+.zona{border:1px solid #ddd;padding:10px;border-radius:8px;margin-top:10px}
+.zona b{font-size:17px}
+small{color:#666}
+</style>
+</head>
+<body>
+<header><h1>INTERIOR</h1><p>Turnos y zonas del interior</p></header>
+
+<div class="card">
+<label>Buscar zona</label>
+<input id="buscador" placeholder="Ej: Carlos Paz..." oninput="mostrar()">
+<label>Zona</label>
+<select id="selectZona" onchange="mostrar()"></select>
+</div>
+
+<div class="card">
+<h3>Agregar nueva zona</h3>
+<input id="nuevaZona" placeholder="Ej: Zona Alta Gracia">
+<button onclick="agregarZona()">+ Agregar zona</button>
+</div>
+
+<div class="card">
+<h3>Agregar turno</h3>
+<input id="nombre" placeholder="Nombre y apellido">
+<input id="telefono" placeholder="Teléfono">
+<input id="fecha" type="date">
+<input id="hora" type="time">
+<input id="detalle" placeholder="Detalle (opcional)">
+<button onclick="agregarTurno()">Guardar turno</button>
+</div>
+
+<div id="lista"></div>
+
+<script>
+let zonas = JSON.parse(localStorage.getItem('tb_interior_v2') || 'null');
+if(!zonas){
+  zonas = {
+    "Zona Carlos Paz": [],
+    "Zona Argüello": []
+  };
+  guardar();
+}
+function guardar(){ localStorage.setItem('tb_interior_v2', JSON.stringify(zonas)); }
+function cargarSelect(){
+  let s = document.getElementById('selectZona');
+  s.innerHTML = '';
+  Object.keys(zonas).forEach(z => {
+    let o = document.createElement('option');
+    o.value = z; o.textContent = z;
+    s.appendChild(o);
+  });
+}
+function agregarZona(){
+  let z = document.getElementById('nuevaZona').value.trim();
+  if(!z) return alert('Escribí la zona');
+  if(!z.toLowerCase().startsWith('zona ')) z = 'Zona ' + z;
+  if(zonas[z]) return alert('Esa zona ya existe');
+  zonas[z] = [];
+  guardar(); cargarSelect(); mostrar();
+  document.getElementById('nuevaZona').value = '';
+  document.getElementById('selectZona').value = z;
+  mostrar();
+}
+function agregarTurno(){
+  let zona = document.getElementById('selectZona').value;
+  let n = document.getElementById('nombre').value.trim();
+  let t = document.getElementById('telefono').value.trim();
+  let f = document.getElementById('fecha').value;
+  let h = document.getElementById('hora').value;
+  let d = document.getElementById('detalle').value.trim();
+  if(!n || !f) return alert('Falta nombre o fecha');
+  zonas[zona].push({n,t,f,h,d});
+  guardar(); mostrar();
+  document.getElementById('nombre').value='';
+  document.getElementById('telefono').value='';
+  document.getElementById('detalle').value='';
+}
+function mostrar(){
+  cargarSelect();
+  let bus = document.getElementById('buscador').value.toLowerCase();
+  let zonaSel = document.getElementById('selectZona').value;
+  let div = document.getElementById('lista');
+  div.innerHTML = '';
+  Object.keys(zonas).forEach(zona => {
+    if(zonaSel && zona !== zonaSel) return;
+    let turnos = zonas[zona].filter(x => (x.n+' '+x.f).toLowerCase().includes(bus));
+    let html = `<div class="zona"><b>${zona}</b> <small>(${turnos.length} turnos)</small>`;
+    turnos.forEach((x,i) => {
+      html += `<p>📅 ${x.f} ${x.h||''} - <b>${x.n}</b><br><small>📞 ${x.t||'-'} ${x.d||''}</small></p>`;
+    });
+    html += `</div>`;
+    div.innerHTML += html;
+  });
+}
+cargarSelect(); mostrar();
+</script>
+</body>
+</html>
