@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trincheras Blindadas - Zona Oeste</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;min-height:100vh;padding:20px 16px 40px}
+.top{text-align:center}
+.top img{width:210px;max-width:70%;display:block;margin:0 auto 6px}
+h1{color:#D4AF37;font-size:32px;font-weight:900;letter-spacing:1px}
+.card{background:#1A1A1A;border:1.5px solid #D4AF37;border-radius:22px;padding:22px;margin:24px auto 0;max-width:480px}
+.card h2{font-size:26px;margin-bottom:18px}
+input,select{width:100%;padding:16px;border-radius:14px;border:1px solid #444;background:#0a0a0a;color:#fff;font-size:19px;margin-bottom:12px;outline:none;color-scheme:dark}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,#D4AF37 50%),linear-gradient(135deg,#D4AF37 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+label{display:block;color:#D4AF37;font-size:14px;font-weight:700;margin:0 0 6px 4px}
+.fila{display:flex;gap:10px}
+.fila>div{flex:1;min-width:0}
+.btn{width:100%;padding:16px;border:none;border-radius:12px;background:#E5C15D;color:#000;font-weight:900;font-size:21px;cursor:pointer}
+.btn2{width:100%;padding:13px;border:1px solid #D4AF37;border-radius:12px;background:transparent;color:#D4AF37;font-weight:900;font-size:16px;cursor:pointer;margin-top:10px}
+h3{font-size:26px;margin:28px auto 14px;max-width:480px}
+.barrio{background:#111;border:1px solid #333;border-radius:14px;padding:16px;margin:0 auto 12px;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.barrio b{font-size:19px;display:flex;gap:10px;align-items:center}
+.barrio span{color:#777;font-size:22px}
+.del{background:#ff4444;color:#fff;border:none;padding:8px 11px;border-radius:8px;cursor:pointer;margin-left:8px}
+.trinchera{background:#111;border:1px solid #333;border-radius:14px;padding:16px;margin:0 auto 12px;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.trinchera b{font-size:18px}
+.trinchera small{color:#aaa;display:block;margin-top:4px;font-size:14px}
+.empty{text-align:center;color:#888;margin:20px auto;max-width:480px}
+.back{color:#D4AF37;cursor:pointer;font-size:16px;margin:10px auto;max-width:480px;display:block}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="top">
+<img src="/escudo.png" alt="Trincheras Blindadas">
+<h1 id="titulo">ZONA OESTE</h1>
+</div>
+
+<!-- PANTALLA 1: BARRIOS -->
+<div id="pantallaBarrios">
+  <div class="card">
+    <h2>Barrios de Zona Oeste</h2>
+    <input id="inputBarrio" placeholder="Escribi tu barrio">
+    <button class="btn" onclick="agregarBarrio()">AGREGAR BARRIO</button>
+  </div>
+  <h3>Barrios guardados</h3>
+  <div id="listaBarrios"></div>
+  <div id="vacioBarrios" class="empty">Todavía no hay barrios. Agregá el primero arriba.</div>
+</div>
+
+<!-- PANTALLA 2: ADENTRO DEL BARRIO -->
+<div id="pantallaTrincheras" class="hidden">
+  <span class="back" onclick="volver()">← Volver a Barrios</span>
+  <div class="card">
+    <h2 id="nombreBarrio">📁 BARRIO</h2>
+    <label for="inputNombreTrinchera">Nombre de la Trinchera</label>
+    <input id="inputNombreTrinchera" placeholder="Ej: Trinchera Los Pinos">
+    <label for="inputDireccion">Dirección</label>
+    <input id="inputDireccion" placeholder="Ej: Av. de Mayo 1234">
+    
