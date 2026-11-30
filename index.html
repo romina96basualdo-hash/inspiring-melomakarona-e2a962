@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trincheras Blindadas - Zona Sur</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;min-height:100vh;padding:20px 16px 40px}
+.top{text-align:center}
+.top img{width:210px;max-width:70%;display:block;margin:0 auto 6px}
+h1{color:#D4AF37;font-size:32px;font-weight:900;letter-spacing:1px}
+.card{background:#1A1A1A;border:1.5px solid #D4AF37;border-radius:22px;padding:22px;margin:24px auto 0;max-width:480px}
+.card h2{font-size:26px;margin-bottom:18px}
+input,select{width:100%;padding:16px;border-radius:14px;border:1px solid #444;background:#0a0a0a;color:#fff;font-size:19px;margin-bottom:12px;outline:none;color-scheme:dark}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,#D4AF37 50%),linear-gradient(135deg,#D4AF37 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+label{display:block;color:#D4AF37;font-size:14px;font-weight:700;margin:0 0 6px 4px}
+.fila{display:flex;gap:10px}
+.fila>div{flex:1;min-width:0}
+.btn{width:100%;padding:16px;border:none;border-radius:12px;background:#E5C15D;color:#000;font-weight:900;font-size:21px;cursor:pointer}
+.btn2{width:100%;padding:13px;border:1px solid #D4AF37;border-radius:12px;background:transparent;color:#D4AF37;font-weight:900;font-size:16px;cursor:pointer;margin-top:10px}
+h3{font-size:26px;margin:28px auto 14px;max-width:480px}
+.barrio{background:#111;border:1px solid #333;border-radius:14px;padding:16px;margin:0 auto 12px;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.barrio b{font-size:19px;display:flex;gap:10px;align-items:center}
+.barrio span{color:#777;font-size:22px}
+.del{background:#ff4444;color:#fff;border:none;padding:8px 11px;border-radius:8px;cursor:pointer;margin-left:8px}
+.trinchera{background:#111;border:1px solid #333;border-radius:14px;padding:16px;margin:0 auto 12px;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.trinchera b{font-size:18px}
+.trinchera small{color:#aaa;display:block;margin-top:4px;font-size:14px}
+.empty{text-align:center;color:#888;margin:20px auto;max-width:480px}
+.back{color:#D4AF37;cursor:pointer;font-size:16px;margin:10px auto;max-width:480px;display:block}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="top">
+<img src="/escudo.png" alt="Trincheras Blindadas">
+<h1 id="titulo">ZONA SUR</h1>
+</div>
+
+<!-- PANTALLA 1: BARRIOS -->
+<div id="pantallaBarrios">
+  <div class="card">
+    <h2>Barrios de Zona Sur</h2>
+    <input id="inputBarrio" placeholder="Escribi tu barrio">
+    <button class="btn" onclick="agregarBarrio()">AGREGAR BARRIO</button>
+  </div>
+  <h3>Barrios guardados</h3>
+  <div id="listaBarrios"></div>
+  <div id="vacioBarrios" class="empty">Todavía no hay barrios. Agregá el primero arriba.</div>
+</div>
+
+<!-- PANTALLA 2: ADENTRO DEL BARRIO -->
+<div id="pantallaTrincheras" class="hidden">
+  <span class="back" onclick="volver()">← Volver a Barrios</span>
+  <div class="card">
+    <h2 id="nombreBarrio">📁 BARRIO</h2>
+    <label for="inputNombreTrinchera">Nombre de la Trinchera</label>
+    <input id="inputNombreTrinchera" placeholder="Ej: Trinchera Los Pinos">
+    <label for="inputDireccion">Dirección</label>
+    <input id="inputDireccion" placeholder="Ej: Av. de Mayo 1234">
+    <div class="fila">
+      <div>
+        <label for="inputDia">Día</label>
+        <select id="inputDia">
+          <option value="">Elegí el día</option>
+          <option>Lunes</option>
+          <option>Martes</option>
+          <option>Miércoles</option>
+          <option>Jueves</option>
+          <option>Viernes</option>
+          <option>Sábado</option>
+          <option>Domingo</option>
+        </select>
+      </div>
+      <div>
+        <label for="inputHora">Hora</label>
+        <select id="inputHora">
+          <option value="">Elegí la hora</option>
+        </select>
+      </div>
+    </div>
+    <label for="inputFamilia">Familia</label>
+    <input id="inputFamilia" placeholder="Ej: Familia Pérez">
+    <label for="inputAsesor">Asesor</label>
+    <input id="inputAsesor" placeholder="Nombre del asesor">
+    <button class="btn" onclick="agregarTrinchera()">+ AGREGAR TRINCHERA</button>
+    <button class="btn2" onclick="volver()">VOLVER</button>
+  </div>
+  <h3>Trincheras cargadas</h3>
+  <div id="listaTrincheras"></div>
+  <div id="vacioTrincheras" class="empty">Todavía no hay trincheras en este barrio.</div>
+</div>
+
+<script>
+let datos = JSON.parse(localStorage.getItem('tb_sur_v2') || '{"barrios":[{"nombre":"VILLA EL LIBERTADOR","trincheras":[]},{"nombre":"SANTA ISABEL","trincheras":[]},{"nombre":"COMERCIAL","trincheras":[]}]}');
+let barrioActual = null;
+
+function guardar(){ localStorage.setItem('tb_sur_v2', JSON.stringify(datos)); renderBarrios(); renderTrincheras(); }
+
+function renderBarrios(){
+  const lista=document.getElementById('listaBarrios');
+  const vacio=document.getElementById('vacioBarrios');
+  lista.innerHTML='';
+  vacio.style.display = datos.barrios.length ? 'none':'block';
+  datos.barrios.forEach((b,i)=>{
+    const d=document.createElement('div');
+    d.className='barrio';
+    d.onclick = (e)=>{ if(e.target.className!=='del') entrar(i); };
+    d.innerHTML=`<b>📁 ${b.nombre} <small style="color:#888;font-size:13px">(${b.trincheras.length})</small></b><span>› <button class="del" onclick="borrarBarrio(${i})">Borrar</button></span>`;
+    lista.appendChild(d);
+  });
+}
+function agregarBarrio(){
+  const inp=document.getElementById('inputBarrio');
+  const n=inp.value.trim().toUpperCase();
+  if(!n) return alert('Escribí el barrio');
+  datos.barrios.push({nombre:n, trincheras:[]});
+  inp.value=''; guardar();
+}
+function borrarBarrio(i){ event.stopPropagation(); if(confirm('¿Borrar '+datos.barrios[i].nombre+'?')){ datos.barrios.splice(i,1); guardar(); } }
+
+function entrar(i){
+  barrioActual=i;
+  document.getElementById('pantallaBarrios').classList.add('hidden');
+  document.getElementById('pantallaTrincheras').classList.remove('hidden');
+  document.getElementById('nombreBarrio').innerText='📁 '+datos.barrios[i].nombre;
+  document.getElementById('titulo').innerText=datos.barrios[i].nombre;
+  renderTrincheras();
+  window.scrollTo(0,0);
+}
+function volver(){
+  barrioActual=null;
+  document.getElementById('pantallaTrincheras').classList.add('hidden');
+  document.getElementById('pantallaBarrios').classList.remove('hidden');
+  document.getElementById('titulo').innerText='ZONA SUR';
+  guardar();
+}
+function renderTrincheras(){
+  if(barrioActual===null) return;
+  const lista=document.getElementById('listaTrincheras');
+  const vacio=document.getElementById('vacioTrincheras');
+  const tris=datos.barrios[barrioActual].trincheras;
+  lista.innerHTML='';
+  vacio.style.display = tris.length ? 'none':'block';
+  tris.forEach((t,i)=>{
+    const d=document.createElement('div');
+    d.className='trinchera';
+    let info;
+    if(t.direccion!==undefined){
+      const cuando=[formatoDia(t.dia), t.hora?t.hora+' hs':''].filter(Boolean).join(' · ');
+      info=(t.nombreTrinchera
+          ? `<b>🛡️ ${esc(t.nombreTrinchera)}</b><small>📍 ${esc(t.direccion)}</small>`
+          : `<b>🛡️ ${esc(t.direccion)}</b>`)
+        +(cuando?`<small>📅 ${esc(cuando)}</small>`:'')
+        +(t.familia?`<small>👨‍👩‍👧 Familia: ${esc(t.familia)}</small>`:'')
+        +(t.asesor?`<small>🧑‍💼 Asesor: ${esc(t.asesor)}</small>`:'');
+    } else {
+      info=`<b>🛡️ ${esc(t.nombre)}</b><small>${esc(t.detalle||'')}</small>`;
+    }
+    d.innerHTML=`<div>${info}</div><button class="del" onclick="borrarTrinchera(${i})">Borrar</button>`;
+    lista.appendChild(d);
+  });
+}
+(function(){
+  const sel=document.getElementById('inputHora');
+  for(let h=0;h<24;h++){
+    const o=document.createElement('option');
+    o.textContent=String(h).padStart(2,'0')+':00';
+    sel.appendChild(o);
+  }
+})();
+const camposTrinchera=['inputNombreTrinchera','inputDireccion','inputDia','inputHora','inputFamilia','inputAsesor'];
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function formatoDia(d){ if(!d) return ''; const [a,m,dd]=d.split('-'); return dd&&m&&a ? `${dd}/${m}/${a}` : d; }
+function agregarTrinchera(){
+  const v=id=>document.getElementById(id).value.trim();
+  const direccion=v('inputDireccion');
+  if(!direccion) return alert('Escribí la dirección');
+  datos.barrios[barrioActual].trincheras.push({
+    nombreTrinchera:v('inputNombreTrinchera'), direccion, dia:v('inputDia'), hora:v('inputHora'), familia:v('inputFamilia'), asesor:v('inputAsesor')
+  });
+  camposTrinchera.forEach(id=>document.getElementById(id).value='');
+  guardar();
+}
+function borrarTrinchera(i){ if(confirm('¿Borrar esta trinchera?')){ datos.barrios[barrioActual].trincheras.splice(i,1); guardar(); } }
+
+document.getElementById('inputBarrio').addEventListener('keydown',e=>{ if(e.key==='Enter') agregarBarrio(); });
+camposTrinchera.forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{ if(e.key==='Enter') agregarTrinchera(); }));
+renderBarrios();
+</script>
+</body>
+</html>
