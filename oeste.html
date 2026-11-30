@@ -59,4 +59,87 @@ h3{font-size:26px;margin:28px auto 14px;max-width:480px}
     <input id="inputNombreTrinchera" placeholder="Ej: Trinchera Los Pinos">
     <label for="inputDireccion">Dirección</label>
     <input id="inputDireccion" placeholder="Ej: Av. de Mayo 1234">
-    
+    <input id="inputDireccion" placeholder="Ej: Av. Colón 1234">
+<label for="inputIntegrantes">Integrantes</label>
+<input id="inputIntegrantes" placeholder="Ej: 5">
+<label for="inputReferente">Referente</label>
+<input id="inputReferente" placeholder="Nombre del referente">
+<button class="btn" onclick="agregarTrinchera()">Agregar Trinchera</button>
+</div>
+<h3>Trincheras guardadas</h3>
+<div id="listaTrincheras"></div>
+<div id="vacioTrincheras" class="empty">Todavía no hay trincheras</div>
+</div>
+</div>
+
+<script>
+let barrios = JSON.parse(localStorage.getItem('barriosOeste') || '[]');
+let barrioActual = null;
+
+function mostrarBarrios(){
+  let lista = document.getElementById('listaBarrios');
+  lista.innerHTML = '';
+  document.getElementById('vacioBarrios').style.display = barrios.length ? 'none' : 'block';
+  barrios.forEach((b,i)=>{
+    let d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<b>'+b.nombre+'</b><span onclick="entrarBarrio('+i+')">Entrar ➜</span>';
+    lista.appendChild(d);
+  });
+}
+
+function agregarBarrio(){
+  let v = document.getElementById('inputBarrio').value.trim();
+  if(!v) return alert('Escribí un barrio');
+  barrios.push({nombre:v, trincheras:[]});
+  localStorage.setItem('barriosOeste', JSON.stringify(barrios));
+  document.getElementById('inputBarrio').value = '';
+  mostrarBarrios();
+}
+
+function entrarBarrio(i){
+  barrioActual = i;
+  document.getElementById('nombreBarrio').innerText = '📁 ' + barrios[i].nombre;
+  document.getElementById('pantallaBarrios').classList.add('hidden');
+  document.getElementById('pantallaTrincheras').classList.remove('hidden');
+  mostrarTrincheras();
+}
+
+function volver(){
+  document.getElementById('pantallaTrincheras').classList.add('hidden');
+  document.getElementById('pantallaBarrios').classList.remove('hidden');
+  mostrarBarrios();
+}
+
+function mostrarTrincheras(){
+  let lista = document.getElementById('listaTrincheras');
+  let tr = barrios[barrioActual].trincheras;
+  lista.innerHTML = '';
+  document.getElementById('vacioTrincheras').style.display = tr.length ? 'none' : 'block';
+  tr.forEach(t=>{
+    let d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<b>'+t.nombre+'</b><br><small>'+t.direccion+' - '+t.integrantes+' integrantes - Ref: '+t.referente+'</small>';
+    lista.appendChild(d);
+  });
+}
+
+function agregarTrinchera(){
+  let n = document.getElementById('inputNombreTrinchera').value.trim();
+  let d = document.getElementById('inputDireccion').value.trim();
+  let integ = document.getElementById('inputIntegrantes').value.trim();
+  let ref = document.getElementById('inputReferente').value.trim();
+  if(!n) return alert('Escribí el nombre');
+  barrios[barrioActual].trincheras.push({nombre:n, direccion:d, integrantes:integ, referente:ref});
+  localStorage.setItem('barriosOeste', JSON.stringify(barrios));
+  document.getElementById('inputNombreTrinchera').value = '';
+  document.getElementById('inputDireccion').value = '';
+  document.getElementById('inputIntegrantes').value = '';
+  document.getElementById('inputReferente').value = '';
+  mostrarTrincheras();
+}
+
+mostrarBarrios();
+</script>
+</body>
+</html>
