@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trincheras Blindadas - Zona Sur</title>
+<style>
+* { box-sizing: border-box; }
+body { background:#000; color:#fff; font-family: Arial, sans-serif; margin:0; padding:20px 14px 40px; text-align:center; }
+.logo { width:150px; max-width:60%; margin:10px auto 5px; display:block; }
+h1 { color:#D4AF37; font-size:28px; margin:8px 0 2px; letter-spacing:1px; }
+.sub { color:#aaa; font-size:13px; letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; }
+.card { background:#1A1A1A; border:1.5px solid #D4AF37; border-radius:16px; padding:18px; max-width:500px; margin:0 auto 16px; text-align:left; box-shadow:0 0 18px rgba(212,175,55,0.15); }
+.card h2 { color:#D4AF37; font-size:18px; margin:0 0 12px; text-align:center; text-transform:uppercase; }
+input { width:100%; padding:13px; border-radius:10px; border:1px solid #444; background:#000; color:#fff; font-size:16px; text-transform:uppercase; outline:none; }
+input:focus { border-color:#D4AF37; }
+button.agregar { width:100%; padding:14px; margin-top:12px; background:#D4AF37; color:#000; border:none; border-radius:10px; font-weight:bold; font-size:16px; cursor:pointer; }
+button.agregar:active { transform:scale(0.98); }
+.zona { background:#000; border:1px solid #333; border-radius:12px; padding:12px 12px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.zona b { color:#fff; font-size:16px; text-transform:uppercase; }
+.zona span { color:#D4AF37; font-size:12px; letter-spacing:1px; }
+.btn-del { background:#ff4444; color:#fff; border:none; border-radius:8px; padding:8px 13px; font-weight:bold; cursor:pointer; }
+.estado { text-align:center; color:#888; font-size:12px; margin-top:8px; }
+.volver { display:inline-block; margin-top:14px; color:#D4AF37; text-decoration:none; font-weight:bold; font-size:15px; }
+</style>
+</head>
+<body>
+
+<img class="logo" src="escudo.png" alt="Trincheras Blindadas">
+<h1>ZONA SUR</h1>
+<div class="sub">Trincheras Blindadas - Córdoba</div>
+
+<div class="card">
+  <h2>Agregar Zona del Sur</h2>
+  <input id="nuevaZona" placeholder="Ej: B° JARDIN, VILLA EL LIBERTADOR..." autocomplete="off">
+  <button class="agregar" onclick="agregar()">+ AGREGAR ZONA</button>
+  <div class="estado" id="estado">Sincronizado con todos los celulares</div>
+</div>
+
+<div class="card">
+  <h2>Zonas Guardadas</h2>
+  <div id="lista"></div>
+</div>
+
+<a class="volver" href="index.html">← VOLVER AL INICIO</a>
+
+<script>
+const API = "https://kvdb.io/TrincherasBlindadasSur2026/zonas";
+let zonas = [];
+
+function mostrar(){
+  let c = document.getElementById('lista');
+  if(zonas.length === 0){
+    c.innerHTML = '<p style="text-align:center;color:#888;margin:10px 0">Todavía no hay zonas cargadas</p>';
+    return;
+  }
+  c.innerHTML = zonas.map((z,i) => 
+    '<div class="zona"><div><b>'+z+'</b><br><span>SUR - CÓRDOBA</span></div><button class="btn-del" onclick="borrar('+i+')">X</button></div>'
+  ).join('');
+}
+
+async function cargar(){
+  try{
+    let r = await fetch(API);
+    let t = await r.text();
+    if(t && t !== "null" && t !== ""){
+      let data = JSON.parse(t);
+      if(Array.isArray(data)) zonas = data;
+    }
+  }catch(e){}
+  mostrar();
+}
+
+async function guardar(){
+  document.getElementById('estado').textContent = "Guardando...";
+  try{ await fetch(API, { method:'POST', body: JSON.stringify(zonas) }); }catch(e){}
+  document.getElementById('estado').textContent = "Sincronizado con todos los celulares";
+}
+
+async function agregar(){
+  let input = document.getElementById('nuevaZona');
+  let v = input.value.trim().toUpperCase();
+  if(!v) return;
+  if(!zonas.includes(v)) zonas.push(v);
+  input.value = "";
+  input.focus();
+  mostrar();
+  await guardar();
+}
+
+async function borrar(i){
+  zonas.splice(i,1);
+  mostrar();
+  await guardar();
+}
+
+document.getElementById('nuevaZona').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') agregar();
+});
+
+cargar();
+setInterval(cargar, 5000);
+</script>
+
+</body>
+</html>
